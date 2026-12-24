@@ -1,0 +1,16 @@
+name: remind-berlin
+on:
+  schedule:
+    - cron: "23 */6 * * *"  # late or skipped runs are fine: reminders are queued up to 3 days ahead
+  workflow_dispatch:
+concurrency:
+  group: remind
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 remind.py ${{ github.event_name == 'workflow_dispatch' && '--test' || '' }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
